@@ -3,144 +3,118 @@ import java.io.FileNotFoundException;
 import java.util.Scanner;
 
 public class Main {
-
     public static void main(String[] args) {
-        Scanner input = new Scanner(System.in);
-        int choice = 0;
-
-        System.out.println("-------------------\n" +
-                "        Login\n" +
-                "-------------------\n" +
-                "Username :\n" +
-                "Password :\n" +
-                "-------------------");
-
-        String User = input.nextLine();
-        String Pass = input.nextLine();
-
-        try {
-            File myFile = new File("Login.txt");
-            Scanner fileReader = new Scanner(myFile);
-
-
-            while (fileReader.hasNextLine()) {
-                String line = fileReader.nextLine();
-
-                String[] data = line.split("\t");
-                if (User.contentEquals(data[2]) && Pass.contentEquals(data[3])) {
-                    System.out.println("Welcome : " + data[1].substring(0, 1) + "." + " " + data[1].substring(10, 16));
-                    System.out.println("Email : " + data[2]);
-                    System.out.println("Tel. : " + data[4].substring(0, 8) + "xxxx");
-                    //System.out.println(data[5]);
-                    /*System.out.println("-------------------");
-                    System.out.println("        Menu");
-                    System.out.println("-------------------");
-                    System.out.println("1. Store details");
-                    System.out.println("2. Member details");
-                    System.out.println("3. Exit");
-                    System.out.println("-------------------");
-                    System.out.print("Enter Number : ");*/
-                    while (choice != 3) {
-
-                        System.out.println("-------------------");
-                        System.out.println("        Menu");
-                        System.out.println("-------------------");
-                        System.out.println("1. Store details");
-                        System.out.println("2. Member details");
-                        System.out.println("3. Exit");
-                        System.out.println("-------------------");
-                        System.out.print("Enter Number : ");
-
-
-                        choice = input.nextInt();
-
-
-                        if (choice == 1) {
-                            System.out.println();
-                            System.out.println("--------------------------------------------------------------------------------------------------\n" +
-                                    "ID              City            Position                        Account Number     Balance\n" +
-                                    "--------------------------------------------------------------------------------------------------");
-                            try {
-                                File myFile2 = new File("Store.txt");
-                                Scanner fileReader2 = new Scanner(myFile2);
-
-
-                                while (fileReader2.hasNextLine()) {
-                                    String line2 = fileReader2.nextLine();
-
-                                    String[] data2 = line2.split("\t");
-
-                                    if (data2.length >= 5) {
-                                        String id = data2[0];
-                                        String city = data2[1];
-                                        String position = data2[2];
-                                        String account = data2[3];
-                                        String balance = data2[4];
-                                        System.out.printf("%-16s%-16s%-32s%-19s%s\n", id, city, position, account, balance);
-                                    }
-                                }
-
-                                fileReader.close();
-
-                            } catch (Exception e) {
-
-                                System.out.println("Error: Cannot find or read Store.txt");
-                            }
-
-                            System.out.println();
-                        } else if (choice == 2) {
-                            System.out.println();
-                            System.out.println("---------------------------------------------------------\n" +
-                                    "ID      Name            Tel.            Application Date\n" +
-                                    "---------------------------------------------------------");
-
-                            try {
-                                File myFile3 = new File("Member.txt");
-                                Scanner fileReader3 = new Scanner(myFile3);
-
-
-                                while (fileReader3.hasNextLine()) {
-                                    String line3 = fileReader3.nextLine();
-
-                                    String[] data3 = line3.split("\t");
-
-                                    if (data3.length >= 4) {
-                                        String id = data3[0];
-                                        String name = data3[1];
-                                        String Tel = data3[2];
-                                        String ApplicationDate = data3[3].substring(8, 10) + "." + data3[3].substring(5, 7) + "." + data3[3].substring(0, 4);
-                                        String ApplicationDate = data3[3].substring(8, 10) + "." + data3[3].substring(5, 7) + "." + data3[3].substring(0, 4);
-                                        System.out.printf("%-8s%-16s%-16s%s\n", id, name, Tel, ApplicationDate);
-                                    }
-
-
-                                }
-
-                                fileReader.close();
-
-                            } catch (Exception e) {
-
-                                System.out.println("Error: Cannot find or read Member.txt");
-                            }
-                            System.out.println("---------------------------------------------------------\n");
-
-
-                        } else if (choice == 3) {
-                            System.out.println("Thank you for using the service.");
-                        } else {
-                            System.out.println("Invalid Input. Please try again.\n");
-                        }
-                    }
-                }
+        try (Scanner input = new Scanner(System.in)) {
+            String[] user = login(input);
+            if (user == null) {
+                System.out.println("Thank you for using the service.");
+                return;
             }
 
-            fileReader.close();
+            String[] nameParts = user[1].trim().split("\\s+", 2);
+            String displayName = nameParts[0].substring(0, 1) + "."
+                    + (nameParts.length > 1 ? " " + nameParts[1] : "");
+            String phone = user[4];
+            String maskedPhone = phone.length() >= 4
+                    ? phone.substring(0, phone.length() - 4) + "xxxx" : "xxxx";
+            System.out.println("Welcome : " + displayName);
+            System.out.println("Email : " + user[2]);
+            System.out.println("Tel. : " + maskedPhone);
 
-        } catch (Exception e) {
+            while (true) {
+                System.out.println("-------------------");
+                System.out.println("        Menu");
+                System.out.println("-------------------");
+                System.out.println("1. Store details");
+                System.out.println("2. Member details");
+                System.out.println("3. Exit");
+                System.out.println("-------------------");
+                System.out.println("Enter Number :");
+                System.out.println("-------------------");
 
-            System.out.println("Error: Cannot find or read Login.txt");
+                if (!input.hasNextLine()) return;
+                String choice = input.nextLine().trim();
+                if (choice.equals("1")) {
+                    showStores();
+                } else if (choice.equals("2")) {
+                    showMembers();
+                } else if (choice.equals("3")) {
+                    System.out.println("Thank you for using the service.");
+                    return;
+                } else {
+                    System.out.println("Invalid Input. Please try again.\n");
+                }
+            }
         }
-
-
-        input.close();
     }
+
+    private static String[] login(Scanner input) {
+        for (int attempt = 1; attempt <= 3; attempt++) {
+            System.out.println("-------------------");
+            System.out.println("        Login");
+            System.out.println("-------------------");
+            System.out.println("Username :");
+            System.out.println("Password :");
+            System.out.println("-------------------");
+
+            if (!input.hasNextLine()) return null;
+            String username = input.nextLine();
+            if (!input.hasNextLine()) return null;
+            String password = input.nextLine();
+
+            try (Scanner users = new Scanner(new File("Login.txt"))) {
+                while (users.hasNextLine()) {
+                    String[] fields = users.nextLine().split("\\t", -1);
+                    if (fields.length >= 5 && username.equals(fields[2])
+                            && password.equals(fields[3])) {
+                        return fields;
+                    }
+                }
+            } catch (FileNotFoundException e) {
+                System.out.println("Error: Cannot find or read Login.txt");
+                return null;
+            }
+            System.out.println("The username or password is incorrect. (" + attempt + ")");
+        }
+        return null;
+    }
+
+    private static void showStores() {
+        System.out.println("--------------------------------------------------------------------------------------------------");
+        System.out.println("ID              City            Position                        Account Number     Balance");
+        System.out.println("--------------------------------------------------------------------------------------------------");
+        try (Scanner stores = new Scanner(new File("Store.txt"))) {
+            while (stores.hasNextLine()) {
+                String[] fields = stores.nextLine().split("\\t", -1);
+                if (fields.length >= 5) {
+                    System.out.printf("%-16s%-16s%-32s%-19s%s%n",
+                            fields[0], fields[1], fields[2], fields[3], fields[4]);
+                }
+            }
+        } catch (FileNotFoundException e) {
+            System.out.println("Error: Cannot find or read Store.txt");
+        }
+        System.out.println();
+    }
+
+    private static void showMembers() {
+        System.out.println("---------------------------------------------------------");
+        System.out.println("ID      Name            Tel.            Application Date");
+        System.out.println("---------------------------------------------------------");
+        try (Scanner members = new Scanner(new File("Member.txt"))) {
+            while (members.hasNextLine()) {
+                String[] fields = members.nextLine().split("\\t", -1);
+                if (fields.length >= 4) {
+                    String[] date = fields[3].split("\\.");
+                    String displayDate = date.length == 3
+                            ? date[2] + "." + date[1] + "." + date[0] : fields[3];
+                    System.out.printf("%-8s%-16s%-16s%s%n",
+                            fields[0], fields[1], fields[2], displayDate);
+                }
+            }
+        } catch (FileNotFoundException e) {
+            System.out.println("Error: Cannot find or read Member.txt");
+        }
+        System.out.println("---------------------------------------------------------\n");
+    }
+}
