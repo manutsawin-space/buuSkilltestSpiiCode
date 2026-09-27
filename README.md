@@ -1,6 +1,6 @@
 # โค้ดที่บันทึกไว้ใน BUU Skilltest และ SPII
 
-สำเนาโค้ด Java จากบัญชีของผู้ใช้ใน [Skilltest](https://se.informatics.buu.ac.th/skilltest/my-submissions) และ [SPII](https://se.informatics.buu.ac.th/spii/student) รวบรวมเมื่อ 28 กันยายน 2569 (เวลาไทย) โดยเก็บโค้ดตามที่ระบบแสดงไว้ ไม่ได้แก้ตรรกะหรือทดสอบใหม่
+สำเนาโค้ด Java จากบัญชีของผู้ใช้ใน [Skilltest](https://se.informatics.buu.ac.th/skilltest/my-submissions) และ [SPII](https://se.informatics.buu.ac.th/spii/student) รวบรวมเมื่อ 28 กันยายน 2569 (เวลาไทย) โดยเก็บโค้ดตามที่ระบบแสดงไว้ ยกเว้น `spii/book-rental-kiosk-3/Main.java` ซึ่งแก้เพิ่มเติมตามโจทย์ภายหลัง
 
 ## Skilltest
 
