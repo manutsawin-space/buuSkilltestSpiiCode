@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module type="JAVA_MODULE" version="4">
+  <component inherit-compiler-output="false" name="NewModuleRootManager">
+    <output url="file://$MODULE_DIR$/../../out/production/spii-book-rental-kiosk-2" />
+    <output-test url="file://$MODULE_DIR$/../../out/test/spii-book-rental-kiosk-2" />
+    <exclude-output />
+    <content url="file://$MODULE_DIR$/../../spii/book-rental-kiosk-2">
+      <sourceFolder url="file://$MODULE_DIR$/../../spii/book-rental-kiosk-2" isTestSource="false" />
+    </content>
+    <orderEntry type="inheritedJdk" />
+    <orderEntry type="sourceFolder" forTests="false" />
+  </component>
+</module>

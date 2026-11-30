@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="SPII – Book Rental Kiosk 03" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="Main" />
+    <module name="spii-book-rental-kiosk-3" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/spii/book-rental-kiosk-3" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

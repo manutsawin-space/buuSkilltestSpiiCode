@@ -1,0 +1,7 @@
+# IntelliJ IDEA local settings and output
+/out/
+*.iml
+!/.idea/modules/*.iml
+/.idea/*
+!/.idea/modules.xml
+!/.idea/modules/

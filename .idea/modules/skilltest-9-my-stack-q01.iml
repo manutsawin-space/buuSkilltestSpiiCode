@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module type="JAVA_MODULE" version="4">
+  <component inherit-compiler-output="false" name="NewModuleRootManager">
+    <output url="file://$MODULE_DIR$/../../out/production/skilltest-9-my-stack-q01" />
+    <output-test url="file://$MODULE_DIR$/../../out/test/skilltest-9-my-stack-q01" />
+    <exclude-output />
+    <content url="file://$MODULE_DIR$/../../skilltest/9-my-stack/q01">
+      <sourceFolder url="file://$MODULE_DIR$/../../skilltest/9-my-stack/q01" isTestSource="false" />
+    </content>
+    <orderEntry type="inheritedJdk" />
+    <orderEntry type="sourceFolder" forTests="false" />
+  </component>
+</module>

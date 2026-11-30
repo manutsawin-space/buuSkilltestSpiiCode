@@ -2,6 +2,13 @@
 
 สำเนาโค้ด Java จากบัญชีของผู้ใช้ใน [Skilltest](https://se.informatics.buu.ac.th/skilltest/my-submissions) และ [SPII](https://se.informatics.buu.ac.th/spii/student) รวบรวมเมื่อ 28 กันยายน 2569 (เวลาไทย) โดยเก็บโค้ดตามที่ระบบแสดงไว้ ยกเว้น `spii/book-rental-kiosk-3/Main.java` ซึ่งแก้เพิ่มเติมตามโจทย์ภายหลัง
 
+## เปิดใน IntelliJ IDEA
+
+เปิดโฟลเดอร์ repository ด้วย **File → Open** และเลือก JDK ใน **File → Project Structure → Project** หาก IntelliJ ขอให้ตั้งค่า แต่ละข้อของ Skilltest และแต่ละงานของ SPII มีโมดูลแยกกัน
+
+- **Skilltest** เปิดไฟล์ที่มีเมธอด `main` ของข้อที่ต้องการ แล้วกดลูกศร Run ข้างเมธอด
+- **SPII** เลือก **SPII – Book Rental Kiosk 01–10** จากเมนู Run ด้านบนเพื่อให้โปรแกรมเริ่มในโฟลเดอร์ของโจทย์ และอ่านไฟล์ `.txt` จากโฟลเดอร์นั้น
+
 ## Skilltest
 
 ไฟล์อยู่ใน `skilltest/<เลขชุด>-<ชื่อชุด>/qXX/` โดย `qXX` ตรงกับลำดับข้อในหน้า “โปรแกรมที่เคยส่ง” ของชุดนั้น โจทย์ที่มีหลายไฟล์เก็บไว้ในโฟลเดอร์เดียวกัน
@@ -21,6 +28,8 @@
 | `3-sample` | หาผลรวมของจำนวนเต็มตั้งแต่ 1 ถึง n | นับนก (Bird Counting) | — |
 
 เพิ่มชุด Search, Tree, Priority Queue และ Graph เมื่อ 1 ธันวาคม 2569
+
+ข้อ 1 ของชุด Sample เป็น Python จึงเก็บใน `skilltest/3-sample/q01/main.py`
 
 ## SPII
 
