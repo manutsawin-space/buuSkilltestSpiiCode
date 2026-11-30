@@ -1,8 +1,68 @@
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.net.URISyntaxException;
+import java.security.CodeSource;
 import java.util.Scanner;
 
 public class Main {
+
+    private static final File DATA_DIRECTORY = findDataDirectory();
+
+    private static File dataFile(String name) {
+        return new File(DATA_DIRECTORY, name);
+    }
+
+    private static File findDataDirectory() {
+        String override = System.getProperty("kiosk.data.dir");
+        if (override != null && !override.isEmpty()) {
+            return new File(override).getAbsoluteFile();
+        }
+
+        File programDirectory = null;
+        CodeSource source = Main.class.getProtectionDomain().getCodeSource();
+        if (source != null && source.getLocation() != null
+                && "file".equals(source.getLocation().getProtocol())) {
+            try {
+                File location = new File(source.getLocation().toURI());
+                programDirectory = location.isDirectory() ? location : location.getParentFile();
+            } catch (URISyntaxException ignored) {
+                // A launcher without a usable file location falls back to the working directory.
+            }
+        }
+
+        if (hasData(programDirectory) && new File(programDirectory, "Main.java").isFile()) {
+            return programDirectory;
+        }
+
+        // IntelliJ compiles into out/production and can copy TXT files there.
+        // Prefer the exercise folder so updates are made to the original data.
+        File exerciseDirectory = findInCheckout(programDirectory);
+        if (exerciseDirectory != null) {
+            return exerciseDirectory;
+        }
+        if (hasData(programDirectory)) {
+            return programDirectory;
+        }
+
+        File workingDirectory = new File(System.getProperty("user.dir"));
+        exerciseDirectory = findInCheckout(workingDirectory);
+        return exerciseDirectory != null ? exerciseDirectory : workingDirectory;
+    }
+
+    private static File findInCheckout(File start) {
+        for (File directory = start; directory != null; directory = directory.getParentFile()) {
+            File exercise = new File(new File(directory, "spii"), "book-rental-kiosk-3");
+            if (hasData(exercise)) {
+                return exercise;
+            }
+        }
+        return null;
+    }
+
+    private static boolean hasData(File directory) {
+        return directory != null && new File(directory, "Store.txt").isFile();
+    }
+
     public static void main(String[] args) {
         try (Scanner input = new Scanner(System.in)) {
             String[] user = login(input);
@@ -62,7 +122,7 @@ public class Main {
             if (!input.hasNextLine()) return null;
             String password = input.nextLine();
 
-            try (Scanner users = new Scanner(new File("Login.txt"))) {
+            try (Scanner users = new Scanner(dataFile("Login.txt"), "UTF-8")) {
                 while (users.hasNextLine()) {
                     String[] fields = users.nextLine().split("\\t", -1);
                     if (fields.length >= 5 && username.equals(fields[2])
@@ -83,7 +143,7 @@ public class Main {
         System.out.println("--------------------------------------------------------------------------------------------------");
         System.out.println("ID              City            Position                        Account Number     Balance");
         System.out.println("--------------------------------------------------------------------------------------------------");
-        try (Scanner stores = new Scanner(new File("Store.txt"))) {
+        try (Scanner stores = new Scanner(dataFile("Store.txt"), "UTF-8")) {
             while (stores.hasNextLine()) {
                 String[] fields = stores.nextLine().split("\\t", -1);
                 if (fields.length >= 5) {
@@ -101,7 +161,7 @@ public class Main {
         System.out.println("---------------------------------------------------------");
         System.out.println("ID      Name            Tel.            Application Date");
         System.out.println("---------------------------------------------------------");
-        try (Scanner members = new Scanner(new File("Member.txt"))) {
+        try (Scanner members = new Scanner(dataFile("Member.txt"), "UTF-8")) {
             while (members.hasNextLine()) {
                 String[] fields = members.nextLine().split("\\t", -1);
                 if (fields.length >= 4) {

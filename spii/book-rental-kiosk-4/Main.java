@@ -1,4 +1,8 @@
 import java.io.*;
+import java.net.URISyntaxException;
+import java.nio.file.Files;
+import java.nio.file.StandardOpenOption;
+import java.security.CodeSource;
 import java.sql.Time;
 import java.sql.Timestamp;
 import java.time.LocalDate;
@@ -6,6 +10,63 @@ import java.util.Date;
 import java.util.Scanner;
 
 public class Main {
+
+    private static final File DATA_DIRECTORY = findDataDirectory();
+
+    private static File dataFile(String name) {
+        return new File(DATA_DIRECTORY, name);
+    }
+
+    private static File findDataDirectory() {
+        String override = System.getProperty("kiosk.data.dir");
+        if (override != null && !override.isEmpty()) {
+            return new File(override).getAbsoluteFile();
+        }
+
+        File programDirectory = null;
+        CodeSource source = Main.class.getProtectionDomain().getCodeSource();
+        if (source != null && source.getLocation() != null
+                && "file".equals(source.getLocation().getProtocol())) {
+            try {
+                File location = new File(source.getLocation().toURI());
+                programDirectory = location.isDirectory() ? location : location.getParentFile();
+            } catch (URISyntaxException ignored) {
+                // A launcher without a usable file location falls back to the working directory.
+            }
+        }
+
+        if (hasData(programDirectory) && new File(programDirectory, "Main.java").isFile()) {
+            return programDirectory;
+        }
+
+        // IntelliJ compiles into out/production and can copy TXT files there.
+        // Prefer the exercise folder so updates are made to the original data.
+        File exerciseDirectory = findInCheckout(programDirectory);
+        if (exerciseDirectory != null) {
+            return exerciseDirectory;
+        }
+        if (hasData(programDirectory)) {
+            return programDirectory;
+        }
+
+        File workingDirectory = new File(System.getProperty("user.dir"));
+        exerciseDirectory = findInCheckout(workingDirectory);
+        return exerciseDirectory != null ? exerciseDirectory : workingDirectory;
+    }
+
+    private static File findInCheckout(File start) {
+        for (File directory = start; directory != null; directory = directory.getParentFile()) {
+            File exercise = new File(new File(directory, "spii"), "book-rental-kiosk-4");
+            if (hasData(exercise)) {
+                return exercise;
+            }
+        }
+        return null;
+    }
+
+    private static boolean hasData(File directory) {
+        return directory != null && new File(directory, "Store.txt").isFile();
+    }
 
     public static void main(String[] args) {
 
@@ -28,8 +89,8 @@ public class Main {
             String user = input.nextLine();
             String pass = input.nextLine();
             try {
-                File loginFile = new File("Login.txt");
-                Scanner fileReader = new Scanner(loginFile);
+                File loginFile = dataFile("Login.txt");
+                Scanner fileReader = new Scanner(loginFile, "UTF-8");
 
                 while (fileReader.hasNextLine()) {
 
@@ -155,8 +216,8 @@ public class Main {
 
                 try {
 
-                    File storeFile = new File("Store.txt");
-                    Scanner storeReader = new Scanner(storeFile);
+                    File storeFile = dataFile("Store.txt");
+                    Scanner storeReader = new Scanner(storeFile, "UTF-8");
 
                     while (storeReader.hasNextLine()) {
 
@@ -213,8 +274,8 @@ public class Main {
 
                 try {
 
-                    File memberFile = new File("Member.txt");
-                    Scanner memberReader = new Scanner(memberFile);
+                    File memberFile = dataFile("Member.txt");
+                    Scanner memberReader = new Scanner(memberFile, "UTF-8");
 
                     while (memberReader.hasNextLine()) {
 
@@ -316,11 +377,10 @@ public class Main {
 
 
 
-                String filePath = "Member.txt";
 
 
                 int lastId = 0;
-                try (BufferedReader reader = new BufferedReader(new FileReader("Member.txt"))) {
+                try (BufferedReader reader = Files.newBufferedReader(dataFile("Member.txt").toPath())) {
                     String line;
                     String lastLine = "";
 
@@ -342,7 +402,8 @@ public class Main {
                 int nextId = lastId + 1;
                 String Today = String.valueOf(LocalDate.now());
                 String addMember = nextId + "\t" + FirstName + " " + LastName + "\t" + PhoneNum.substring(0, 3) + "-" + PhoneNum.substring(3, 6) + "-" + PhoneNum.substring(6, 10) + "\t" + Today.substring(0,4) + "." + Today.substring(5,7) + "."  + Today.substring(8,10) + "\n";
-try(BufferedWriter writer = new BufferedWriter(new FileWriter("Member.txt",true))) {
+try(BufferedWriter writer = Files.newBufferedWriter(dataFile("Member.txt").toPath(),
+        StandardOpenOption.CREATE, StandardOpenOption.APPEND)) {
     writer.write(addMember);
     System.out.println("The member added successfully!!!");
 

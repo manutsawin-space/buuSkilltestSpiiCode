@@ -1,11 +1,71 @@
 import java.io.*;
+import java.net.URISyntaxException;
 import java.nio.file.Files;
+import java.nio.file.StandardOpenOption;
+import java.security.CodeSource;
 import java.sql.Time;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.util.*;
 
 public class Main {
+
+    private static final File DATA_DIRECTORY = findDataDirectory();
+
+    private static File dataFile(String name) {
+        return new File(DATA_DIRECTORY, name);
+    }
+
+    private static File findDataDirectory() {
+        String override = System.getProperty("kiosk.data.dir");
+        if (override != null && !override.isEmpty()) {
+            return new File(override).getAbsoluteFile();
+        }
+
+        File programDirectory = null;
+        CodeSource source = Main.class.getProtectionDomain().getCodeSource();
+        if (source != null && source.getLocation() != null
+                && "file".equals(source.getLocation().getProtocol())) {
+            try {
+                File location = new File(source.getLocation().toURI());
+                programDirectory = location.isDirectory() ? location : location.getParentFile();
+            } catch (URISyntaxException ignored) {
+                // A launcher without a usable file location falls back to the working directory.
+            }
+        }
+
+        if (hasData(programDirectory) && new File(programDirectory, "Main.java").isFile()) {
+            return programDirectory;
+        }
+
+        // IntelliJ compiles into out/production and can copy TXT files there.
+        // Prefer the exercise folder so updates are made to the original data.
+        File exerciseDirectory = findInCheckout(programDirectory);
+        if (exerciseDirectory != null) {
+            return exerciseDirectory;
+        }
+        if (hasData(programDirectory)) {
+            return programDirectory;
+        }
+
+        File workingDirectory = new File(System.getProperty("user.dir"));
+        exerciseDirectory = findInCheckout(workingDirectory);
+        return exerciseDirectory != null ? exerciseDirectory : workingDirectory;
+    }
+
+    private static File findInCheckout(File start) {
+        for (File directory = start; directory != null; directory = directory.getParentFile()) {
+            File exercise = new File(new File(directory, "spii"), "book-rental-kiosk-9");
+            if (hasData(exercise)) {
+                return exercise;
+            }
+        }
+        return null;
+    }
+
+    private static boolean hasData(File directory) {
+        return directory != null && new File(directory, "Store.txt").isFile();
+    }
 
    
     private static class Book {
@@ -31,7 +91,7 @@ public class Main {
     private static List<Book> loadBooks() throws FileNotFoundException {
         List<Book> books = new ArrayList<>();
 
-        try (Scanner bookReader = new Scanner(new File("Book.txt"))) {
+        try (Scanner bookReader = new Scanner(dataFile("Book.txt"), "UTF-8")) {
             while (bookReader.hasNextLine()) {
                 String[] data = bookReader.nextLine().split("\\t", -1);
 
@@ -254,8 +314,8 @@ public class Main {
                     // value[1] = City
                     Map<String, String[]> storeMap = new LinkedHashMap<>();
 
-                    File storeFile = new File("Store.txt");
-                    Scanner storeReader = new Scanner(storeFile);
+                    File storeFile = dataFile("Store.txt");
+                    Scanner storeReader = new Scanner(storeFile, "UTF-8");
 
                     while (storeReader.hasNextLine()) {
                         String line = storeReader.nextLine();
@@ -294,8 +354,8 @@ public class Main {
                     System.out.println("ID        Book                    Price");
                     System.out.println("--------------------------------------");
 
-                    File bookFile = new File("Book.txt");
-                    Scanner bookReader = new Scanner(bookFile);
+                    File bookFile = dataFile("Book.txt");
+                    Scanner bookReader = new Scanner(bookFile, "UTF-8");
                     List<String> bookIDList = new ArrayList<>();
 
                     while (bookReader.hasNextLine()) {
@@ -350,12 +410,11 @@ public class Main {
                     System.out.println("--------------------------------------");
 
                     // หา loanID สูงสุดใน Loan.txt แล้ว +1
-                    String loanPath = "Loan.txt";
+                    File loanFile = dataFile("Loan.txt");
                     int maxLoanID = 0;
-                    File loanFile = new File(loanPath);
 
                     if (loanFile.exists()) {
-                        Scanner loanReader = new Scanner(loanFile);
+                        Scanner loanReader = new Scanner(loanFile, "UTF-8");
 
                         while (loanReader.hasNextLine()) {
                             String loanLine = loanReader.nextLine();
@@ -387,7 +446,8 @@ public class Main {
                             + "0\t-"
                             + System.lineSeparator();
 
-                    try (BufferedWriter loanWriter = new BufferedWriter(new FileWriter(loanPath, true))) {
+                    try (BufferedWriter loanWriter = Files.newBufferedWriter(loanFile.toPath(),
+                            StandardOpenOption.CREATE, StandardOpenOption.APPEND)) {
                         loanWriter.write(loanData);
                     }
 
@@ -416,8 +476,8 @@ public class Main {
                     // value[1] = City
                     Map<String, String[]> storeMap = new LinkedHashMap<>();
 
-                    File storeFile = new File("Store.txt");
-                    Scanner storeReader = new Scanner(storeFile);
+                    File storeFile = dataFile("Store.txt");
+                    Scanner storeReader = new Scanner(storeFile, "UTF-8");
 
                     while (storeReader.hasNextLine()) {
                         String line = storeReader.nextLine();
@@ -462,8 +522,8 @@ public class Main {
                         System.out.println("----------------------");
                         System.out.print("Enter your PIN : ");
                         String pin = input.nextLine().trim();
-                        File loanFile = new File("Loan.txt");
-                        Scanner loanReadar = new Scanner(loanFile);
+                        File loanFile = dataFile("Loan.txt");
+                        Scanner loanReadar = new Scanner(loanFile, "UTF-8");
                         boolean validPIN = false;
                         String bookID = "";
 
@@ -482,8 +542,8 @@ public class Main {
                         loanReadar.close();
 
                         if (validPIN){
-                            File bookFile = new File("Book.txt");
-                            Scanner bookReadar = new Scanner(bookFile);
+                            File bookFile = dataFile("Book.txt");
+                            Scanner bookReadar = new Scanner(bookFile, "UTF-8");
 
                             String bookName = "";
                             double bookPrice = 0;
@@ -503,7 +563,7 @@ public class Main {
                             bookReadar.close();
 
                             List<String> loanlines = new ArrayList<>();
-                            Scanner updateReadar = new Scanner(loanFile);
+                            Scanner updateReadar = new Scanner(loanFile, "UTF-8");
                             boolean updatedLoan = false;
 
                             while (updateReadar.hasNextLine()){
@@ -527,7 +587,7 @@ public class Main {
 
                             if (updatedLoan && !bookName.isEmpty()){
                                 List<String> storeLines = new ArrayList<>();
-                                Scanner updateStoreReadar = new Scanner(storeFile);
+                                Scanner updateStoreReadar = new Scanner(storeFile, "UTF-8");
                                 boolean updateStore = false;
 
                                 while (updateStoreReadar.hasNextLine()){
@@ -559,7 +619,7 @@ public class Main {
 
                                 if(updateStore){
                                     BufferedWriter loanWriter =
-                                            new BufferedWriter(new FileWriter(loanFile));
+                                            Files.newBufferedWriter(loanFile.toPath());
 
                                     for(String line : loanlines){
                                         loanWriter.write(line);
@@ -568,7 +628,7 @@ public class Main {
                                     loanWriter.close();
 
                                     BufferedWriter storeWriter =
-                                            new BufferedWriter(new FileWriter(storeFile));
+                                            Files.newBufferedWriter(storeFile.toPath());
                                     for (String line : storeLines){
                                         storeWriter.write(line);
                                         storeWriter.newLine();
@@ -612,8 +672,8 @@ public class Main {
                     String user = input.nextLine();
                     String pass = input.nextLine();
                     try {
-                        File loginFile = new File("Login.txt");
-                        Scanner fileReader = new Scanner(loginFile);
+                        File loginFile = dataFile("Login.txt");
+                        Scanner fileReader = new Scanner(loginFile, "UTF-8");
 
                         while (fileReader.hasNextLine()) {
 
@@ -738,8 +798,8 @@ public class Main {
 
                         try {
 
-                            File storeFile = new File("Store.txt");
-                            Scanner storeReader = new Scanner(storeFile);
+                            File storeFile = dataFile("Store.txt");
+                            Scanner storeReader = new Scanner(storeFile, "UTF-8");
 
                             while (storeReader.hasNextLine()) {
 
@@ -818,8 +878,8 @@ public class Main {
 
                         try {
 
-                            File memberFile = new File("Member.txt");
-                            Scanner memberReader = new Scanner(memberFile);
+                            File memberFile = dataFile("Member.txt");
+                            Scanner memberReader = new Scanner(memberFile, "UTF-8");
 
                             while (memberReader.hasNextLine()) {
 
@@ -936,10 +996,9 @@ public class Main {
                             continue;
                         }
 
-                        String filePath = "Member.txt";
 
                         int lastId = 0;
-                        try (BufferedReader reader = new BufferedReader(new FileReader("Member.txt"))) {
+                        try (BufferedReader reader = Files.newBufferedReader(dataFile("Member.txt").toPath())) {
                             String line;
                             String lastLine = "";
 
@@ -979,9 +1038,8 @@ public class Main {
                                         + "\n";
 
                         try (BufferedWriter writer =
-                                     new BufferedWriter(
-                                             new FileWriter("Member.txt", true)
-                                     )) {
+                                     Files.newBufferedWriter(dataFile("Member.txt").toPath(),
+                                             StandardOpenOption.CREATE, StandardOpenOption.APPEND)) {
                             writer.write(addMember);
                             System.out.println(
                                     "The member added successfully!!!"
@@ -1008,8 +1066,8 @@ public class Main {
                         );
 
                         try {
-                            File memberFile = new File("Member.txt");
-                            Scanner memberReader = new Scanner(memberFile);
+                            File memberFile = dataFile("Member.txt");
+                            Scanner memberReader = new Scanner(memberFile, "UTF-8");
 
                             while (memberReader.hasNextLine()) {
                                 String line = memberReader.nextLine();
@@ -1050,14 +1108,12 @@ public class Main {
                         System.out.println();
 
 
-                        String filePath = "Member.txt";
+                        File filePath = dataFile("Member.txt");
                         List<String> lines = new ArrayList<>();
                         boolean isFound = false;
 
                         try (BufferedReader reader =
-                                     new BufferedReader(
-                                             new FileReader(filePath)
-                                     )) {
+                                     Files.newBufferedReader(filePath.toPath())) {
                             String line;
                             while ((line = reader.readLine()) != null) {
                                 lines.add(line);
@@ -1136,9 +1192,7 @@ public class Main {
 
                         if (isFound) {
                             try (PrintWriter pw =
-                                         new PrintWriter(
-                                                 new FileWriter(filePath)
-                                         )) {
+                                         new PrintWriter(Files.newBufferedWriter(filePath.toPath()))) {
                                 for (String line : lines) {
                                     pw.println(line);
                                 }
