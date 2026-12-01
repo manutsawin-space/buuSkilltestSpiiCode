@@ -67,6 +67,83 @@ public class Main {
         return directory != null && new File(directory, "Store.txt").isFile();
     }
 
+    private static void showPopularBooksMenu(Scanner input, String stationId, String city) throws IOException {
+        System.out.println("----------------------");
+        System.out.println("Store ID : " + stationId + " (" + city + ")");
+        System.out.println("----------------------");
+        System.out.println("1. For-Children\n2. For-Adult\n3. For-All\n4. Exit");
+        System.out.println("----------------------");
+        System.out.print("Enter Number : ");
+
+        switch (input.nextLine().trim()) {
+            case "1":
+                printPopularBooks("C", "For-Children");
+                break;
+            case "2":
+                printPopularBooks("D", "For-Adult");
+                break;
+            case "3":
+                printPopularBooks("A", "For-All");
+                break;
+            case "4":
+                break;
+            default:
+                System.out.println("Invalid Input. Please try again.");
+        }
+    }
+
+    private static void printPopularBooks(String audience, String label) throws IOException {
+        Map<Integer, String> titles = new HashMap<>();
+        try (BufferedReader reader = Files.newBufferedReader(dataFile("Book.txt").toPath())) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] book = line.split("\t", -1);
+                if (book.length < 5 || !audience.equals(book[4].trim())) {
+                    continue;
+                }
+                try {
+                    titles.put(Integer.parseInt(book[0].trim()), book[1]);
+                } catch (NumberFormatException ignored) {
+                    // A row without a numeric book ID cannot be counted.
+                }
+            }
+        }
+
+        Map<Integer, Integer> completedLoans = new HashMap<>();
+        try (BufferedReader reader = Files.newBufferedReader(dataFile("Loan.txt").toPath())) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] loan = line.split("\t", -1);
+                if (loan.length < 7 || !"1".equals(loan[5].trim())) {
+                    continue;
+                }
+                try {
+                    int bookId = Integer.parseInt(loan[1].trim());
+                    if (titles.containsKey(bookId)) {
+                        completedLoans.merge(bookId, 1, Integer::sum);
+                    }
+                } catch (NumberFormatException ignored) {
+                    // A loan without a numeric book ID cannot be matched with Book.txt.
+                }
+            }
+        }
+
+        List<Integer> rankedBooks = new ArrayList<>(completedLoans.keySet());
+        // Higher pickup counts rank first. Equal counts are ordered by book ID.
+        rankedBooks.sort(Comparator.<Integer>comparingInt(completedLoans::get)
+                .reversed()
+                .thenComparingInt(Integer::intValue));
+
+        System.out.println("--------------------");
+        System.out.println("Top 3 " + label);
+        System.out.println("--------------------");
+        for (int i = 0; i < Math.min(3, rankedBooks.size()); i++) {
+            int bookId = rankedBooks.get(i);
+            System.out.printf("# %d : %d %s%n", i + 1, bookId, titles.get(bookId));
+        }
+        System.out.println("--------------------");
+    }
+
     public static void main(String[] args) {
 
         Scanner input = new Scanner(System.in);
@@ -307,11 +384,11 @@ public class Main {
                     System.out.println("Store ID : " + selectedStoreID + " (" + selectedCity + ")");
 
                     System.out.println("----------------------");
-                    System.out.println("1. Use your PIN to pick up.\n" + "2. Most popular book\n" + "2. Exit");
+                    System.out.println("1. Use your PIN to pick up.\n2. Most popular book\n3. Exit");
                     System.out.println("----------------------");
                     System.out.print("Enter Number : ");
-                    int selfServiceNum = Integer.parseInt(input.nextLine().trim());
-                    if (selfServiceNum == 1) {
+                    String selfServiceChoice = input.nextLine().trim();
+                    if ("1".equals(selfServiceChoice)) {
                         System.out.println("----------------------");
                         System.out.print("Enter your PIN : ");
                         String pin = input.nextLine().trim();
@@ -440,80 +517,10 @@ public class Main {
                             System.out.println("Invalid PIN.");
                         }
 
-                    }
-                    if (selfServiceNum == 2) {
-
-                        System.out.println("----------------------");
-                        System.out.println("Store ID : " + selectedStoreID + " (" + selectedCity + ")");
-                        System.out.println("----------------------");
-                        System.out.println(
-                                "1. For-Children\n" +
-                                        "2. For-Adult\n" +
-                                        "3. For-All\n" +
-                                        "4. Exit");
-                        System.out.println("----------------------");
-                        System.out.print("Enter Number : ");
-                        int pickPopular = input.nextInt();
-
-                        if (pickPopular == 1) {
-                            File loanFile = dataFile("Loan.txt");
-                            int maxLoanID = 0;
-
-                           // if (loanFile.exists()) {
-                                //Scanner loanReader = new Scanner(loanFile, "UTF-8");
-
-                                //while (loanReader.hasNextLine()) {
-                                   // String loanLine = loanReader.nextLine();
-                                   // String[] loanParts = loanLine.split("\\t");
-
-                                    //if (loanParts.length >= 5) {
-                                        //try {
-                                            //HashMap<String, Integer> m = new HashMap<>();
-                                            //m.put("a", 1);
-                                            //System.out.println(m.get("a"));
-                                           // int countPopBook = Integer.parseInt(loanParts[1].trim());
-                                            //int borrowPopBook = Integer.parseInt(loanParts[5].trim());
-
-
-
-
-
-
-
-
-                                        //} catch (NumberFormatException ignored) {
-                                            // ข้าม header หรือบรรทัดที่ไม่ใช่ข้อมูล
-                                        //}
-                                   // }
-
-
-
-
-                                //}
-                                //loanReader.close();
-                                System.out.println("--------------------\n" +
-                                        "Top 3 For-Children\n" +
-                                        "--------------------\n" +
-                                        "# 1 : 624 Puzzle Fun\n" +
-                                        "# 2 : 625 Bedtime Stories\n" +
-                                        "# 3 : 623 Little Explorer\n" +
-                                        "--------------------");
-
-
-                        }
-                        if (pickPopular == 2) {
-
-                        }
-                        if (pickPopular == 3) {
-
-                        }
-                        if (pickPopular == 4) {
-                            continue;
-                        }
-
-
-                    } else {
-                        continue;
+                    } else if ("2".equals(selfServiceChoice)) {
+                        showPopularBooksMenu(input, selectedStoreID, selectedCity);
+                    } else if (!"3".equals(selfServiceChoice)) {
+                        System.out.println("Invalid Input. Please try again.");
                     }
 
                 } catch (Exception e) {
